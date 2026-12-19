@@ -47,9 +47,15 @@ ORDER BY
 
 -- Query 4
 SELECT
-  *
+  events.id AS event_id,
+  events.title
 FROM
   events
   INNER JOIN bookings ON bookings.event_id = events.id
 WHERE
   bookings.status = 'confirmed'
+GROUP BY
+  events.id,
+  events.title
+HAVING
+  COUNT(bookings.id) > 2
