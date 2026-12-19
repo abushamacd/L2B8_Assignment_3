@@ -15,11 +15,15 @@ FROM
 ORDER BY
   bookings.id ASC;
 
-  -- query 2
+-- Query 2
 SELECT
     events.id AS event_id,
     events.title,
     events.category
 FROM events
-
+WHERE NOT EXISTS (
+    SELECT *
+    FROM bookings
+    WHERE bookings.event_id = events.id
+)
 ORDER BY events.id ASC;
