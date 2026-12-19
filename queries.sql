@@ -1,5 +1,4 @@
 -- Query 1
-
 SELECT
   bookings.id AS booking_id,
   users.name AS attendee_name,
@@ -15,26 +14,33 @@ FROM
 ORDER BY
   bookings.id ASC;
 
+
 -- Query 2
 SELECT
-    events.id AS event_id,
-    events.title,
-    events.category
-FROM events
-WHERE NOT EXISTS (
-    SELECT *
-    FROM bookings
-    WHERE bookings.event_id = events.id
-)
-ORDER BY events.id ASC;
+  events.id AS event_id,
+  events.title,
+  events.category
+FROM
+  events
+WHERE
+  NOT EXISTS (
+    SELECT
+      *
+    FROM
+      bookings
+    WHERE
+      bookings.event_id = events.id
+  )
+ORDER BY
+  events.id ASC;
+
 
 -- Query 3
-
 SELECT
   events.id AS event_id,
-  title,
-  available_seats,
-  price
+  events.title,
+  events.available_seats,
+  events.price
 FROM
   events
 WHERE
@@ -42,8 +48,9 @@ WHERE
   AND events.available_seats >= 1
   AND events.date >= '2027-02-01 09:00:00+06'
 ORDER BY
-  date ASC,
-  id ASC;
+  events.date ASC,
+  events.id ASC;
+
 
 -- Query 4
 SELECT
