@@ -48,7 +48,10 @@ ORDER BY
 -- Query 4
 SELECT
   events.id AS event_id,
-  events.title
+  events.title,
+  COUNT(bookings.id) AS confirmed_bookings,
+  SUM(bookings.tickets_booked) AS tickets_sold,
+  SUM(bookings.total_price) AS revenue
 FROM
   events
   INNER JOIN bookings ON bookings.event_id = events.id
@@ -59,3 +62,6 @@ GROUP BY
   events.title
 HAVING
   COUNT(bookings.id) > 2
+ORDER BY
+  revenue DESC,
+  events.id ASC;
