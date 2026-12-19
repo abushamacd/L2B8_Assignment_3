@@ -14,3 +14,12 @@ FROM
   INNER JOIN events ON events.id = bookings.event_id
 ORDER BY
   bookings.id ASC;
+
+  -- query 2
+SELECT
+    events.id AS event_id,
+    events.title,
+    events.category
+FROM events
+
+ORDER BY events.id ASC;
