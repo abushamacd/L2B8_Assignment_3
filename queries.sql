@@ -44,3 +44,12 @@ WHERE
 ORDER BY
   date ASC,
   id ASC;
+
+-- Query 4
+SELECT
+  *
+FROM
+  events
+  INNER JOIN bookings ON bookings.event_id = events.id
+WHERE
+  bookings.status = 'confirmed'
