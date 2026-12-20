@@ -1,4 +1,10 @@
+-- EventHive Lending · queries.sql
+-- Database: PostgreSQL
+-- Tables used: Users, Events, Bookings
+
 -- Query 1
+-- Find every booking with the attendee's name and the event's title, oldest booking first. Using inner join with all tables.
+
 SELECT
   bookings.id AS booking_id,
   users.name AS attendee_name,
@@ -16,6 +22,8 @@ ORDER BY
 
 
 -- Query 2
+-- Find events that have never been booked. Filter by subquery NOT EXISTS.
+
 SELECT
   events.id AS event_id,
   events.title,
@@ -36,6 +44,8 @@ ORDER BY
 
 
 -- Query 3
+-- List tech events on or after 1 February 2027, 09:00 (UTC+6), that still have at least one available seat using multipale condition.
+
 SELECT
   events.id AS event_id,
   events.title,
@@ -53,6 +63,8 @@ ORDER BY
 
 
 -- Query 4
+-- Find events with more than two confirmed bookings and show how many confirmed bookings, tickets sold and revenue each one has using aggregate function.
+
 SELECT
   events.id AS event_id,
   events.title,
