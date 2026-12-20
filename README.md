@@ -10,13 +10,15 @@ The project shows relational design (primary keys, foreign keys, constraints) to
 ## Design Considerations
 
 - The database has three tables: `users`, `events` and `bookings`.
+- Foreign keys use ON DELETE RESTRICT, so a user or an event that still has related records cannot be deleted by mistake.
+- Every table has created_at and updated_at timestamps with the time zone that fill in automatically.
 - One user can book the same event more than once, and one event can be booked by many users.
 
 ## Database Tables
 
 ### Users Table
 
-Stores the people who use the platform.
+Stores the users information.
 
 **Attributes:**
 
@@ -29,7 +31,7 @@ Stores the people who use the platform.
 
 ### Events Table
 
-Stores the events created by organizers.
+Stores the events created by organizers. It links users table.
 
 **Attributes:**
 
@@ -47,7 +49,7 @@ Stores the events created by organizers.
 
 ### Bookings Table
 
-Stores every time a user books tickets for an event. It links users and events.
+Stores every time a user books tickets for an event. It links users and events table.
 
 **Attributes:**
 
@@ -61,12 +63,12 @@ Stores every time a user books tickets for an event. It links users and events.
 
 ## Table Relationships
 
-| Relationship               | Forward | Reverse | Meaning                                                                                                                                                                            |
-| -------------------------- | ------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Organizer (User) → Events  | 1:N     | N:1     | An organizer can create zero or more events. Each event belongs to one organizer.                                                                                                  |
-| Attendee (User) → Bookings | 1:N     | N:1     | An attendee can have zero or more bookings. Each booking belongs to one attendee.                                                                                                  |
-| Event → Bookings           | 1:N     | N:1     | An event can have zero or more bookings. Each booking is for one event.                                                                                                            |
-| Users ↔ Events             | M:N     | M:N     | An attendee can book many events and an event can be booked by many attendees. The `bookings` table sits in the middle and holds the extra data such as tickets, price and status. |
+| Relationship               | Forward | Reverse | Meaning                                                                           |
+| -------------------------- | ------- | ------- | --------------------------------------------------------------------------------- |
+| Organizer (User) → Events  | 1:N     | N:1     | An organizer can create zero or more events. Each event belongs to one organizer. |
+| Attendee (User) → Bookings | 1:N     | N:1     | An attendee can have zero or more bookings. Each booking belongs to one attendee. |
+| Event → Bookings           | 1:N     | N:1     | An event can have zero or more bookings. Each booking is for one event.           |
+| Users ↔ Events             | M:N     | M:N     | An attendee can book many events and an event can be booked by many attendees.    |
 
 ## ERD
 
@@ -76,41 +78,38 @@ Stores every time a user books tickets for an event. It links users and events.
 
 All four queries are written in the `queries.sql` file, in order, and each one is labelled with a comment.
 
-### Query 1: INNER JOIN
+### Query 1: Booking history
 
 **Requirement:**
-Show every booking with the attendee's name and the event's title, oldest booking first.
+Find every booking return with the booking ID, attendee’s name, event ID, event title, ticket quantity, original booking total, and status. Include cancelled bookings and order by booking ID from lowest to highest.
 
 **Explanation:**
 The `bookings` table is joined to `users` through `attendee_id` and to `events` through `event_id`, both with `INNER JOIN`.
-Every booking has a valid attendee and a valid event because of the foreign keys, so no booking is lost.
-Confirmed and cancelled bookings both appear, and `ORDER BY bookings.id ASC` gives the required order.
+Every booking has a valid attendee and a valid event because of the foreign keys, so no booking is lost. Confirmed and cancelled bookings both appear, and sorted by booking ID
 
-### Query 2: NOT EXISTS
+### Query 2: Events with no booking history
 
 **Requirement:**
-Find events that have never been booked.
+Find events that have never received a booking. An event with only cancelled bookings still has booking history. Return the event ID, title, and category in ascending event ID order.
 
 **Explanation:**
 For each event, the inner `SELECT` looks for any row in `bookings` that points to it.
 `NOT EXISTS` keeps the event only when that search finds nothing.
-An event whose only booking was cancelled still has booking history, so it is not listed.
-The result is sorted by event ID.
+An event whose only booking was cancelled still has booking history, so it is not listed. The result is sorted by event ID.
 
-### Query 3: WHERE
+### Query 3: Available tech events
 
 **Requirement:**
-List tech events on or after 1 February 2027, 09:00 (UTC+6), that still have at least one available seat.
+Find events in the tech category that have at least one available seat and start on or after 1 February 2027 at 09:00 in Dhaka (2027-02-01 09:00:00+06). Use this fixed cutoff even if you run the query on another day. Return the event ID, title, available seats, and price. Sort by start time, then event ID, both ascending.
 
 **Explanation:**
 Three conditions are joined with `AND`: the category is `tech`, `available_seats` is at least 1, and the event `date` is on or after `2027-02-01 09:00:00+06`.
-A sold-out event is filtered out, and so is any event that starts before the given time.
-The result is sorted by event date, then by event ID.
+A sold-out event is filtered out, and so is any event that starts before the given time. The result is sorted by event date, then by event ID.
 
-### Query 4: GROUP BY and HAVING
+### Query 4: Ticket sales and revenue
 
 **Requirement:**
-Find events with more than two confirmed bookings and show how many confirmed bookings, tickets sold and revenue each one has.
+Find only events with more than two confirmed bookings. For each qualifying event, show its ID, title, number of confirmed bookings, total tickets sold, and revenue from confirmed bookings. Keep events with the same title separate. Show the highest revenue first. If two events have the same revenue, show the smaller event ID first.
 
 **Explanation:**
 `WHERE bookings.status = 'confirmed'` removes cancelled bookings before the grouping happens, because `WHERE` filters rows.
@@ -122,8 +121,8 @@ The result is sorted by revenue (highest first), then by event ID.
 ## Key Features
 
 - Clean three-table design with proper keys and constraints
-- Price snapshot stored at booking time
-- Seat count protected by a `CHECK` constraint
+- Role, total_seats, available_seats, price, tickets_booked, total_price, booking status protected by a `CHECK` constraint
+- Apply table join, condition check, subquires, aggregate functions in quires.
 - Use of `INNER JOIN`, `NOT EXISTS`, `WHERE`, `GROUP BY`, `HAVING`, `COUNT` and `SUM`
 - Queries tested in PostgreSQL against a sample dataset
 
